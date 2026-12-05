@@ -10,7 +10,11 @@ void Menu::drawPageOptions() {
         if (ImGui::CollapsingHeader("Refresh##options")) {
             ImGui::Indent();
             ImGuiHelper::CheckboxDesc(
-                "Disable Saving Moons", "when your stage is reset/killed, Moons you got, will return to their original state", // TODO: sounds weird idk
+                "Disable Saving Moons",
+                "when your stage is reset/killed, Moons you got, will return to their original state", // TODO:
+                                                                                                       // sounds
+                                                                                                       // weird
+                                                                                                       // idk
                 &set->getSettings()->mIsEnableMoonRefresh
             );
             ImGuiHelper::CheckboxDesc(
@@ -36,10 +40,7 @@ void Menu::drawPageOptions() {
                 "Refresh Seeds", "Seeds will always be unplanted after a scene reload",
                 &set->getSettings()->mIsEnableFlowerPotRefresh
             );
-            ImGui::Checkbox(
-                "Refresh Toad Text",
-                &set->getSettings()->mIsEnableRefreshNpc
-            );
+            ImGui::Checkbox("Refresh Toad Text", &set->getSettings()->mIsEnableRefreshNpc);
             ImGuiHelper::CheckboxDesc(
                 "Disable Saving Coin Stacks", "Coin Stacks will full reappear after a scene reload",
                 &set->getSettings()->mIsEnableDisableCoinStackSave

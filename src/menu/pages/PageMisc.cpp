@@ -33,19 +33,13 @@
 
 using namespace btt;
 
-namespace {
-
-constexpr s32 sExitCameraPriority = al::CameraTicket::Priority_Unknown;
-
-// The demo's camera is not released when the demo is ended from outside, so it keeps priority over the
-// follow camera.
 al::CameraTicket* getExitCameraTicket(al::LiveActor* player) {
     al::CameraDirector* director = player->getCameraDirector();
     if (!director || director->mCountCameraPoseUpdaters <= 0 || !director->mPoseUpdaters) return nullptr;
     al::CameraPoseUpdater* updater = director->mPoseUpdaters[0];
     if (!updater || !updater->mTicket) return nullptr;
     al::CameraTicket* ticket = updater->mTicket;
-    return ticket->getPriority() == sExitCameraPriority && ticket->isActiveCamera() ? ticket : nullptr;
+    return ticket->isActiveCamera() ? ticket : nullptr;
 }
 
 bool isSceneStartWalkDemo(al::NerveKeeper* keeper) {
@@ -58,8 +52,6 @@ bool isSceneStartWalkDemo(al::NerveKeeper* keeper) {
     free(name);
     return result;
 }
-
-} // namespace
 
 void Menu::drawTeleportCat() {
     if (ImGui::CollapsingHeader("Teleport")) {
@@ -132,7 +124,13 @@ void Menu::loadTeleport(TpState& state) {
     }
 
     bool wasInExitDemo = isSceneStartWalkDemo(stageScene->getNerveKeeper());
+    if (wasInExitDemo) rs::requestEndDemoSceneStartPlayerWalk(playerHak);
+
     al::CameraTicket* exitCamera = getExitCameraTicket(playerHak);
+    if (exitCamera) {
+        al::CameraSwitcher* switcher = playerHak->getCameraDirector()->mPoseUpdaters[0]->mSwitcher;
+        if (switcher) switcher->mRequester.requestEnd(exitCamera, 0, false);
+    }
 
     if ((set->getSettings()->mIsEnableDisableTpPuppet && helpers::isGetShineState(stageScene)) ||
         helpers::isBindState(stageScene)) {
@@ -145,12 +143,6 @@ void Menu::loadTeleport(TpState& state) {
         al::updatePoseQuat(playerHak, state.quat);
         playerHak->endDemoPuppetable();
         menuTimer = 0;
-    }
-
-    if (wasInExitDemo) rs::requestEndDemoSceneStartPlayerWalk(playerHak);
-    if (exitCamera) {
-        al::CameraSwitcher* switcher = playerHak->getCameraDirector()->mPoseUpdaters[0]->mSwitcher;
-        if (switcher) switcher->mRequester.requestEnd(exitCamera, 0, false);
     }
 }
 

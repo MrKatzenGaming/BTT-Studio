@@ -35,6 +35,10 @@ DPad-Up + L/R/ZL/ZR -> Activate Hotkey
 - Hotkey System (DPad-Up + L/R/ZL/ZR)
 - Fix Cap Scenario 1 Spawn
 
+## Contributors
+
+- [TNP](https://github.com/TheNightPatrol)
+
 ## Credits
 
 - [SMO-Exlaunch-Base](https://github.com/CraftyBoss/SMO-Exlaunch-Base)

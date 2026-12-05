@@ -1,5 +1,9 @@
 #include "hk/sail/detail.h"
 
+#include "al/Library/Camera/CameraDirector.h"
+#include "al/Library/Camera/CameraPoseUpdater.h"
+#include "al/Library/Camera/CameraSwitcher.h"
+#include "al/Library/Camera/CameraTicket.h"
 #include "al/Library/LiveActor/ActorFlagFunction.h"
 #include "al/Library/LiveActor/ActorMovementFunction.h"
 #include "al/Library/LiveActor/ActorPoseUtil.h"
@@ -14,6 +18,7 @@
 #include "game/Player/PlayerHackKeeper.h"
 #include "game/System/GameDataFile.h"
 #include "game/System/GameDataFunction.h"
+#include "game/Util/DemoUtil.h"
 
 #include <cxxabi.h>
 #include <typeinfo>
@@ -27,6 +32,26 @@
 #include "menu/Timer.h"
 
 using namespace btt;
+
+al::CameraTicket* getExitCameraTicket(al::LiveActor* player) {
+    al::CameraDirector* director = player->getCameraDirector();
+    if (!director || director->mCountCameraPoseUpdaters <= 0 || !director->mPoseUpdaters) return nullptr;
+    al::CameraPoseUpdater* updater = director->mPoseUpdaters[0];
+    if (!updater || !updater->mTicket) return nullptr;
+    al::CameraTicket* ticket = updater->mTicket;
+    return ticket->isActiveCamera() ? ticket : nullptr;
+}
+
+bool isSceneStartWalkDemo(al::NerveKeeper* keeper) {
+    if (!keeper) return false;
+    const al::Nerve* nerve = keeper->getCurrentNerve();
+    if (!nerve) return false;
+    int status;
+    char* name = abi::__cxa_demangle(typeid(*nerve).name(), nullptr, nullptr, &status);
+    bool result = name && strstr(name, "StageSceneNrvDemoSceneStartPlayerWalk");
+    free(name);
+    return result;
+}
 
 void Menu::drawTeleportCat() {
     if (ImGui::CollapsingHeader("Teleport")) {
@@ -96,6 +121,15 @@ void Menu::loadTeleport(TpState& state) {
         al::onCollide(hack);
         menuTimer = 0;
         return;
+    }
+
+    bool wasInExitDemo = isSceneStartWalkDemo(stageScene->getNerveKeeper());
+    if (wasInExitDemo) rs::requestEndDemoSceneStartPlayerWalk(playerHak);
+
+    al::CameraTicket* exitCamera = getExitCameraTicket(playerHak);
+    if (exitCamera) {
+        al::CameraSwitcher* switcher = playerHak->getCameraDirector()->mPoseUpdaters[0]->mSwitcher;
+        if (switcher) switcher->mRequester.requestEnd(exitCamera, 0, false);
     }
 
     if ((set->getSettings()->mIsEnableDisableTpPuppet && helpers::isGetShineState(stageScene)) ||

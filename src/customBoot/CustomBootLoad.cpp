@@ -49,32 +49,7 @@ void CustomBootLoad::exeDecrease() {
     mTime += 1.f / 60.f;
     al::setPaneString(this, "TxtTip", u"Hiiiiiiii :3", 0);
     al::setPaneString(this, "TxtName", u"BTT-Studio", 0);
-    al::setPaneString(this, "TxtConnecting", u"\u00A9 2026, MrKatzenGaming", 0);
-
-    // if (al::isPadTriggerPlus(-1)) {
-    //     Logger::log("Plus button pressed. Opening keyboard for IP and Port input.\n");
-
-    //     if (Client* client = Client::get()) {
-    //         Client::getKeyboard()->setHeaderText(u"Set Server IP");
-    //         Client::getKeyboard()->setSubText(u"Enter IP Address below:");
-    //         Client::openKeyboardIP();
-
-    //         Client::getKeyboard()->setHeaderText(u"Set Server Port");
-    //         Client::getKeyboard()->setSubText(u"Enter Port below:");
-    //         Client::openKeyboardPort();
-
-    //         SaveDataAccessFunction::startSaveDataWrite(client->getHolder().mData);
-    //         client->restartConnection();
-
-    //         mHasConnected = true;
-    //         mConnectionDisplayTimer = 0.0f;
-
-    //         al::setPaneLocalAlpha(this, "ConnectingGlobe", 1.0f);
-    //         al::setPaneLocalAlpha(this, "ConnectingArrows", 1.0f);
-    //         al::setPaneVtxColor(this, "TxtConnecting", sead::Color4u8{255, 255, 255, 255});
-    //         al::setPaneString(this, "TxtConnecting", u"Restarted Connection!", 0);
-    //     }
-    // }
+    al::setPaneString(this, "TxtConnecting", u"(c) 2026 StarlessCat", 0);
 
     mProgression = mTime / mAutoCloseAfter;
 
@@ -94,35 +69,6 @@ void CustomBootLoad::exeDecrease() {
 
     float arrowRotation = -mTime * 75.0f;
     al::setPaneLocalRotate(this, "ConnectingArrows", { 0.0f, 0.0f, arrowRotation });
-
-    // --- Connection status display ---
-    // if (!mHasConnected) {
-    //     if (Logger::instance()->isConnected()) {
-    //         mHasConnected = true;
-    //         mConnectionDisplayTimer = 0.0f;
-    //         al::setPaneString(this, "TxtConnecting", u"Server Connected!", 0);
-    //     } else {
-    //         mDotTimer += 1.0f / 60.0f;
-    //         if (mDotTimer >= 0.5f) {
-    //             mConnectingDotState = (mConnectingDotState + 1) % 4;
-    //             mDotTimer = 0.0f;
-    //         }
-
-    //         const char16_t* dots[] = { u"Connecting to server", u"Connecting to server.", u"Connecting to
-    //         server..", u"Connecting to server..." }; al::setPaneString(this, "TxtConnecting",
-    //         dots[mConnectingDotState], 0);
-    //     }
-
-    // } else {
-    //     mConnectionDisplayTimer += 1.0f / 60.0f;
-    //     if (mConnectionDisplayTimer > 2.0f) {
-    //         float fade = sead::Mathf::clamp(1.0f - (mConnectionDisplayTimer - 2.0f) / 0.4f, 0.0f, 1.0f);
-    //         u8 alpha = static_cast<u8>(fade * 255);
-    //         SetVtxColor(this, "TxtConnecting", sead::Color4u8 { 255, 255, 255, alpha });
-    //         al::setPaneLocalAlpha(this, "ConnectingGlobe", alpha);
-    //         al::setPaneLocalAlpha(this, "ConnectingArrows", alpha);
-    //     }
-    // }
 
     // --- Loading dots animation ---
     mDotTimer += 1.0f / 60.0f;
